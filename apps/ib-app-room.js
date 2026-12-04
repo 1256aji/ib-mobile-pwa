@@ -20,13 +20,26 @@
     var m=document.getElementById('game-mini');
     if(m){try{m.click()}catch(e){}}
   }
+  var zstyle=null;
+  function liftGameZ(){
+    /* IBApps 面板 .ib-ov2 z-index:4600（壁纸是 ::before/::after 伪元素铺的），
+       游戏浮窗默认 z92 被整个盖住 → 这里把游戏元素提到 4700，盖过面板 */
+    if(zstyle)return;
+    zstyle=document.createElement('style');zstyle.id='ibap-room-zfix';
+    zstyle.textContent='#game-panel,#game-pet-window,#game-mini{z-index:4700!important}'+
+      '.ibap-wall::before,.ibap-wall::after{display:none}';
+    (document.head||document.documentElement).appendChild(zstyle);
+  }
+  function dropGameZ(){
+    try{if(zstyle)zstyle.remove()}catch(e){}zstyle=null;
+  }
   function mount(h,c){
     host=h;ctx=c;opened=true;
     try{
       host.style.padding='0';host.style.overflow='hidden';host.style.background='transparent';
-      /* IBApps 面板根 .ib-ov2 z-index:4600 盖住游戏浮窗(z92)，必须把整个面板背景打透 */
       var ov=h.closest('.ib-ov2');
-      if(ov){ov.style.background='transparent';ov.style.backgroundColor='transparent';ov.style.backdropFilter='none';ov.style.webkitBackdropFilter='none'}
+      if(ov){ov.style.background='transparent';ov.style.backgroundColor='transparent'}
+      liftGameZ();
     }catch(e){}
     whenMiniReady(function(){if(opened)openPanel()});
   }
@@ -36,6 +49,7 @@
       var p=document.getElementById('game-panel');if(p)p.classList.remove('show');
       var m=document.getElementById('game-mini');if(m)m.style.display='';
     }catch(e){}
+    dropGameZ();
     host=null;ctx=null;
   }
   IBApps.register({
