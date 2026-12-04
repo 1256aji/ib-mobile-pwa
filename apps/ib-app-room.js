@@ -27,7 +27,13 @@
     if(zstyle)return;
     zstyle=document.createElement('style');zstyle.id='ibap-room-zfix';
     zstyle.textContent='#game-panel,#game-pet-window,#game-mini{z-index:4700!important}'+
-      '.ibap-wall::before,.ibap-wall::after{display:none}';
+      '.ibap-wall::before,.ibap-wall::after{display:none}'+
+      /* 移动端降载：关掉烧 GPU 的特效层和模糊，只留角色+背景 */
+      '.ibap-ov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'+
+      '#game-panel,#game-pet-window,#game-mini{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'+
+      '#game-lights-canvas,#game-panel .game-lights,#game-panel .game-lights-overlay,#game-panel .game-cold-filter,#game-panel .game-vignette{display:none!important}'+
+      '#game-panel .light-candle,#game-panel .light-mote,#game-panel .dust-particle,#game-panel .light-crystal{display:none!important}'+
+      '#game-panel .game-char,#game-panel .game-char-lie,#game-panel .game-viewport{mix-blend-mode:normal!important}';
     (document.head||document.documentElement).appendChild(zstyle);
   }
   function dropGameZ(){
