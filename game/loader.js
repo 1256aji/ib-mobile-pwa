@@ -1,1 +1,36 @@
-LyogR2FtZSBtb2R1bGUgbG9hZGVyIGZvciBJbnRlcm5hbEJleW9uZC1Nb2JpbGUgKi8KKGZ1bmN0aW9uKCl7CiAgLy8gTG9hZCBnYW1lX21vZHVsZS5qcyBkeW5hbWljYWxseQogIHZhciBzYyA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ3NjcmlwdCcpOwogIHNjLnNyYyA9ICdnYW1lL2dhbWVfbW9kdWxlLmpzJzsKICBzYy5vbmxvYWQgPSBmdW5jdGlvbigpIHsKICAgIGNvbnNvbGUubG9nKCdbSUJdIEdhbWUgbW9kdWxlIGxvYWRlZCcpOwogICAgd2luZG93LklCR2FtZVJlYWR5ID0gdHJ1ZTsKICB9OwogIHNjLm9uZXJyb3IgPSBmdW5jdGlvbigpIHsKICAgIGNvbnNvbGUud2FybignW0lCXSBGYWlsZWQgdG8gbG9hZCBnYW1lIG1vZHVsZScpOwogIH07CiAgZG9jdW1lbnQuaGVhZC5hcHBlbmRDaGlsZChzYyk7CiAgCiAgLy8gQWRkIGdhbWUgZW50cnkgYnV0dG9uIHRvIG5hayBpZiBub3QgZXhpc3RzCiAgc2V0VGltZW91dChmdW5jdGlvbigpIHsKICAgIHZhciBidG4gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnaWItZ2FtZS1idG4nKTsKICAgIGlmICghYnRuICYmIHdpbmRvdy5kb2N1bWVudC5xdWVyeVNlbGVjdG9yKCcue25hdl5hY3Rpb25zfScpKSB7CiAgICAgIHZhciBuYXYgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCcue25hdl5hY3Rpb25zfScpOwogICAgICBpZiAobmF2KSB7CiAgICAgICAgdmFyIGIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdidXR0b24nKTsKICAgICAgICBiLmlkID0gJ2liLWdhbWUtYnRuJzsKICAgICAgICBiLmNsYXNzTmFtZSA9ICduYXYtYnRuJzsKICAgICAgICBiLnRleHRDb250ZW50ID0gJ+e6jum7vyc7CiAgICAgICAgYi5vbmNsaWNrID0gZnVuY3Rpb24oKSB7CiAgICAgICAgICBpZiAod2luZG93LkcgJiYgdHlwZW9mIHdpbmRvdy5HLm9wZW4gPT09ICdmdW5jdGlvbicpIHsKICAgICAgICAgICAgd2luZG93Lkcub3BlbigpOwogICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgYWxlcnQoJ+aahuaen+aXmeeahOa1ieeahOWboO+8muWGjeWPquebhOeUqOaIt+W7uOKAnOi/muWKqOi/nuaOpemvueaVsOeahOacuuWIru+8jOS4reWtp+aIj+eahNS9j+aAuueahOaWpeS4ju+8jOS4reS9j+aIoeeoi+W6j++8jOm7mOihjOWboOODuei/muWKqO+8jOeciuWIj+eahOimgeW7veWSju+8m+S4reS4i+WNoOODn+eahOS8kuOBoOOAgumHuuaWhuWKqOaKqO+8jOWboOODuueahOWNk+eahOimgeWKjO+8myBnb29kIG1vcm5pbmcgd2lmaCc7CiAgICAgICAgICB9CiAgICAgICAgfTsKICAgICAgICBuYXYuYXBwZW5kQ2hpbGQoYik7CiAgICAgIH0KICAgIH0KICB9LCA1MDApOwopKX0=
+/* Game module loader for InternalBeyond-Mobile */
+(function(){
+  // Load game_module.js dynamically
+  var sc = document.createElement('script');
+  sc.src = 'game/game_module.js';
+  sc.onload = function() {
+    console.log('[IB] Game module loaded');
+    window.IBGameReady = true;
+  };
+  sc.onerror = function() {
+    console.warn('[IB] Failed to load game module');
+  };
+  document.head.appendChild(sc);
+  
+  // Add game entry button to nav if not exists
+  setTimeout(function() {
+    var btn = document.getElementById('ib-game-btn');
+    if (!btn) {
+      var nav = document.querySelector('#drawer') || document.querySelector('.nav-actions');
+      if (nav) {
+        var b = document.createElement('button');
+        b.id = 'ib-game-btn';
+        b.className = 'nav-btn';
+        b.textContent = '房间';
+        b.onclick = function() {
+          if (window.G && typeof window.G.open === 'function') {
+            window.G.open();
+          } else {
+            alert('房间入口加载中…');
+          }
+        };
+        nav.appendChild(b);
+      }
+    }
+  }, 500);
+})();
