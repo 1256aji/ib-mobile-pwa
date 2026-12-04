@@ -1,85 +1,42 @@
-/* IB 桌面 APP · 房间 (Room) v1.0.0 —— 像素风格的私密房间。点击右侧菜单或房间里的光标，开启塔罗占卜、茶话会与专属冒险剧本。 */
+/* IB 桌面 APP · 房间 (Room) v1.0.0 —— 像素风格私密房间。
+   走 IBApps SDK 2 注册（与观影室同一套 apps/catalog + 挂载机制）。
+   游戏本体由 index.html 底座经 game/loader.js 自举 game_module.js，
+   往 document.body 挂浮动 #game-panel / #game-mini，只暴露 window.G。
+   本挂载脚本不重画界面，只做「唤起游戏浮窗」：wall 铺壁纸、headless 去默认顶栏，
+   等 #game-mini 出现后点它触发内部 openGamePanel；关闭时收起浮窗、还原小窗。 */
 (function(){
   if(!window.IBApps)return;
-  
-  var host=null,ctx=null;
-  var miniEl=null;
-  var G=null;
-  
+  var host=null,ctx=null,opened=false;
+
+  function whenMiniReady(cb){
+    if(document.getElementById('game-mini'))return cb();
+    var n=0,t=setInterval(function(){
+      n++;
+      if(document.getElementById('game-mini')){clearInterval(t);return cb()}
+      if(n>40){clearInterval(t);cb()}/* 等 20s 兜底 */
+    },500);
+  }
+  function openPanel(){
+    var m=document.getElementById('game-mini');
+    if(m){try{m.click()}catch(e){}}
+  }
   function mount(h,c){
-    host=h;ctx=c;
-    
-    /* 加载 game_module.js */
-    var sc=document.createElement('script');
-    sc.src='game/game_module.js';
-    sc.onload=function(){
-      console.log('[IB Room] Game module loaded');
-      G=window.G;
-      
-      /* 等待 bootstrap 执行完成后再创建入口 */
-      setTimeout(function(){
-        createEntry();
-      },500);
-    };
-    sc.onerror=function(){
-      console.warn('[IB Room] Failed to load game module');
-    };
-    document.head.appendChild(sc);
+    host=h;ctx=c;opened=true;
+    try{host.style.padding='0';host.style.overflow='hidden';host.style.background='transparent'}catch(e){}
+    whenMiniReady(function(){if(opened)openPanel()});
   }
-  
-  function createEntry(){
-    /* 方法1: 尝试添加到抽屉菜单 (.dw-list) */
-    var dwList=document.querySelector('.dw-list');
-    if(dwList){
-      var existing=dwList.querySelector('.dw-item[data-page="room"]');
-      if(!existing){
-        var li=document.createElement('div');
-        li.className='dw-item';
-        li.dataset.page='room';
-        li.innerHTML='<span class="dw-med"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>' +
-                      '<span class="dw-en">Room</span><span class="dw-cn">房间</span>';
-        li.addEventListener('click',function(){
-          try{if(typeof openGamePanel==='function')openGamePanel()}catch(e){console.error(e)}
-        });
-        
-        /* 插入到 chat 前面 */
-        var chatItem=dwList.querySelector('.dw-item[data-page="chat"]');
-        if(chatItem)dwList.insertBefore(li,chatItem);
-        else dwList.appendChild(li);
-        
-        console.log('[IB Room] Added entry to drawer');
-      }
-    }
-    
-    /* 方法2: 创建迷你图标 */
-    if(!document.getElementById('game-mini')){
-      var mini=document.createElement('div');
-      mini.id='game-mini';
-      mini.textContent='Room';
-      mini.addEventListener('click',function(){
-        try{if(typeof openGamePanel==='function')openGamePanel()}catch(e){}
-      });
-      document.body.appendChild(mini);
-    }
-    
-    /* 显示迷你图标 */
-    var mini=document.getElementById('game-mini');
-    if(mini)mini.classList.add('visible');
+  function unmount(){
+    opened=false;
+    try{
+      var p=document.getElementById('game-panel');if(p)p.classList.remove('show');
+      var m=document.getElementById('game-mini');if(m)m.style.display='';
+    }catch(e){}
+    host=null;ctx=null;
   }
-  
-  window.IBApps.register({
-    id:'room',
-    name:'房间',
-    version:'1.0.0',
-    sdk:2,
-    desc:'像素风格私密房间。塔罗占卜、茶话会与专属冒险剧本',
+  IBApps.register({
+    id:'room',name:'房间',version:'1.0.0',sdk:2,wall:true,headless:true,
     icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
     mount:mount,
-    unmount:function(){
-      var mini=document.getElementById('game-mini');
-      if(mini)mini.remove();
-      var panel=document.getElementById('game-panel');
-      if(panel)panel.remove();
-    }
+    unmount:unmount
   });
 })();
