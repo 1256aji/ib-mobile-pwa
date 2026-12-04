@@ -1,9 +1,9 @@
-/ * IB 桌面 APP · 房间 (Room) v1.0.0 —— 像素风格私密房间。
+/* IB 桌面 APP · 房间 (Room) v1.0.0 —— 像素风格私密房间。
    走 IBApps SDK 2 注册（与观影室同一套 apps/catalog + 挂载机制）。
    游戏本体由 index.html 底座经 game/loader.js 自举 game_module.js，
    往 document.body 挂浮动 #game-panel / #game-mini，只暴露 window.G。
    本挂载脚本不重画界面，只做「唤起游戏浮窗」：wall 铺壁纸、headless 去默认顶栏，
-   等 #game-mini 出现后点它触发内部 openGamePanel；关闭时收起浮窗、还原小窗。 *
+   等 #game-mini 出现后点它触发内部 openGamePanel；关闭时收起浮窗、还原小窗。 */
 (function(){
   if(!window.IBApps)return;
   var host=null,ctx=null,opened=false;
@@ -13,7 +13,7 @@
     var n=0,t=setInterval(function(){
       n++;
       if(document.getElementById('game-mini')){clearInterval(t);return cb()}
-      if(n>40){clearInterval(t);cb()}/* 等 20s 兜底 *
+      if(n>40){clearInterval(t);cb()}/* 等 20s 兜底 */
     },500);
   }
   function openPanel(){
