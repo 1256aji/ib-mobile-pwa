@@ -11,7 +11,8 @@ fs=document.createElement('style');fs.id='irf';
 fs.textContent='\n'+
 '.ib-ov2.rrs{width:0!important;height:0!important;overflow:visible!important;pointer-events:none!important}\n'+
 '.ib-ov2.rrs::before,.ib-ov2.rrs::after{display:none!important}\n'+
-'#page-game.active{position:fixed!important;top:70px!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:calc(100dvh - 70px)!important;z-index:4700!important;padding:0!important;overflow:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important}\n'+
+'#page-game.active{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;z-index:4700!important;padding:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}\n'+
+'#game-fullpage-wrap{width:100%!important;max-width:none!important}\n'+
 '#game-mini.visible{opacity:1!important}';
 document.head.appendChild(fs);
 }
@@ -23,15 +24,14 @@ function launchPage(){
 if(window.navTo){
 try{window.navTo('game')}catch(e){show('navTo err:'+e.message,'#f00');return}
 }
-else{show('navTo not found. try mini.click instead','#f00');
+else{show('navTo missing. fallback mini.click','#f00');
 var mini=document.getElementById('game-mini');
 if(mini){mini.classList.add('visible');try{mini.click()}catch(e){show('click err:'+e.message,'#f00')}}}
 goFull();
-show('launched page-mode fullscreen + landscape...','#0f0');
+show('page-mode fullscreen...','#0f0');
 setTimeout(function(){
 var pg=document.getElementById('page-game');
-show(pg&&pg.classList.contains('active')?'page-mode fullscreen (init='+(!!(window.G&&window.G.initialized))+')':'page not active, checking float panel...','#0f0');
-if(!(pg&&pg.classList.contains('active'))){var p=document.getElementById('game-panel');if(p&&p.classList.contains('show'))show('fallback: float panel is open instead','#ff0')}
+show(pg&&pg.classList.contains('active')?'page fullscreen (init='+(!!(window.G&&window.G.initialized))+')':'page not active','#0f0');
 },3000);
 }
 function mount(h){
@@ -61,5 +61,5 @@ function unmount(){
 try{if(timer){clearInterval(timer);timer=null}if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();if(ov)ov.remove();var pg=document.getElementById('page-game');if(pg)pg.classList.remove('active');var p=document.getElementById('game-panel');if(p)p.classList.remove('show');var m=document.getElementById('game-mini');if(m)m.classList.remove('visible');var o=host&&host.closest?host.closest('.ib-ov2'):null;if(o)o.classList.remove('rrs');if(fs)fs.remove()}catch(e){}
 ov=null;fs=null;host=null;timer=null;
 }
-IBApps.register({id:'room',name:'Room',version:'1.12',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
+IBApps.register({id:'room',name:'Room',version:'1.13',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
 })();
