@@ -24,7 +24,7 @@ window.IB_APP_CATALOG={
       "id": "room",
       "name": "房间",
       "version": "1.0.0",
-      "file": "ib-app-room.js?v=23",
+      "file": "ib-app-room.js?v=24",
       "desc": "像素风格私密房间。塔罗占卜、茶话会与专属冒险剧本",
       "icon": "<path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><polyline points=\"9 22 9 12 15 12 15 22\"/>"
     }
