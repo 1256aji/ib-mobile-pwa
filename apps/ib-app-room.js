@@ -1,4 +1,4 @@
-* IB room v1.1b */
+/* IB room v1.1b */
 (function(){
   if(!window.IBApps)return;
   var host=null,bar=null,fs=null;
