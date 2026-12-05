@@ -1,10 +1,9 @@
-/* IB room v1.1b */
 (function(){
   if(!window.IBApps)return;
   var host=null,bar=null,fs=null;
   function say(t,c){try{if(!bar){bar=document.createElement('div');bar.id='irbar';bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#000;color:#0f0;font:12px/1.5 monospace;padding:5px 8px'}bar.style.color=c?'#0f0':'#f33';bar.textContent='[房] '+t}catch(e){}}
   function inj(){if(fs)return;fs=document.createElement('style');fs.id='irf';fs.textContent='.ib-ov2.rrs{width:0!important;height:0!important;overflow:visible!important;pointer-events:none!important}.ib-ov2.rrs::before,.ib-ov2.rrs::after{display:none!important}#game-panel,#game-mini{z-index:4700!important}#game-mini.visible{opacity:1!important}';document.head.appendChild(fs)}
-  function mount(h){host=h;inj();try{var o=h.closest('.ib-ov2');if(o)o.classList.add('rrs')}catch(e){}
+  function mount(h){host=h;inj();try{var o=h.closest('.ib-ov2');if(o)o.classList.add('rrs')}catch(e)}}
     say('已进房间。G='+(!!window.G)+' mini='+(!!document.getElementById('game-mini')),!!window.G);
     setTimeout(function(){
       var m=document.getElementById('game-mini');
