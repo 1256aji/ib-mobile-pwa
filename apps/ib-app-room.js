@@ -1,6 +1,7 @@
 (function(){
 if(!window.IBApps)return;
-var host=null,ov=null,fs=null,timer=null,fetched=false,lastClick=0,entered=false;
+var host=null,ov=null,fs=null,timer=null,fetched=false,lastClick=0,entered=false,rsBound=false;
+var GAME_W=1672,GAME_H=941;
 function show(m,c){
 if(!ov){ov=document.createElement('div');ov.id='irov';ov.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:999999;background:rgba(0,0,0,.85);color:#ff0;font:12px/1.4 monospace;padding:5px 8px;text-align:center;white-space:pre-line';document.body.appendChild(ov)}
 ov.style.color=c||'#ff0';ov.textContent=m;
@@ -12,7 +13,6 @@ var css=
 '#page-game.active{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:4700!important;padding:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}\n'+
 '#page-game.active .game-cine{display:none!important}\n'+
 '#game-fullpage-wrap{width:100%!important;max-width:none!important;border-radius:0!important;flex:1!important;min-height:0!important}\n'+
-'#game-fullpage-container{flex:1!important;min-height:0!important;overflow:hidden!important}\n'+
 '#game-mini.visible{opacity:1!important}';
 fs.textContent=css;
 document.head.appendChild(fs);
@@ -20,6 +20,25 @@ document.head.appendChild(fs);
 function goFull(){
 try{document.documentElement.requestFullscreen()}catch(e){try{document.documentElement.webkitRequestFullscreen()}catch(e2){}}
 setTimeout(function(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}},200);
+}
+function manualScale(){
+try{
+var G=window.G;if(!G||!G.viewport)return;
+var sp=document.getElementById('game-sidebar-page');
+var sidebarW=(sp&&sp.offsetWidth)||0;
+var maxW=window.innerWidth-64-sidebarW;if(maxW<100)maxW=window.innerWidth;
+var maxH=window.innerHeight-140;if(maxH<100)maxH=window.innerHeight;
+var s=Math.min(maxW/GAME_W,maxH/GAME_H,1);
+if(!(s>0))s=0.1;
+G.scale=s;
+G.viewport.style.transform='scale('+s+')';
+G.viewport.style.transformOrigin='top left';
+var vw=Math.floor(GAME_W*s),vh=Math.floor(GAME_H*s);
+var pc=document.getElementById('game-fullpage-container');
+if(pc){pc.style.width=vw+'px';pc.style.height=vh+'px';pc.style.overflow='hidden';pc.style.flex='0 0 auto';pc.style.display='block'}
+var wrap=document.getElementById('game-fullpage-wrap');
+if(wrap){wrap.style.height=vh+'px'}
+}catch(e){}
 }
 function doPageFallback(){
 try{
@@ -29,8 +48,10 @@ var c=document.getElementById('game-fullpage-container');
 if(c&&G.viewport){c.appendChild(G.viewport)}
 var pg=document.getElementById('page-game');if(pg)pg.classList.add('active');
 var fp=document.getElementById('game-panel');if(fp)fp.classList.remove('show');
-window.dispatchEvent(new Event('resize'));
-setTimeout(function(){window.dispatchEvent(new Event('resize'))},500);
+manualScale();
+setTimeout(function(){manualScale()},300);
+setTimeout(function(){manualScale()},1000);
+if(!rsBound){rsBound=true;window.addEventListener('resize',function(){if(entered)manualScale()})}
 show('PAGE OK manual-fallback','#0f0');
 }catch(e){show('PAGE ERR:'+e.message,'#f00')}
 }
@@ -43,11 +64,15 @@ window.navTo('game');
 usedNav=true;
 }
 }catch(e){}
+if(!usedNav){
+doPageFallback();
+setTimeout(function(){goFull()},300);
+return;
+}
 var pg=document.getElementById('page-game');
 if(pg&&!pg.classList.contains('active')){pg.classList.add('active')}
-if(!usedNav){doPageFallback();return}
 setTimeout(function(){goFull()},300);
-setTimeout(function(){window.dispatchEvent(new Event('resize'))},800);
+setTimeout(function(){window.dispatchEvent(new Event('resize'));manualScale()},800);
 show('PAGE OK engine nav','#0f0');
 }
 function fetchModule(){
@@ -110,7 +135,7 @@ var p=document.getElementById('game-panel');if(p)p.classList.remove('show');
 var m=document.getElementById('game-mini');if(m)m.classList.remove('visible');
 if(fs)fs.remove();
 }catch(e){}
-ov=null;fs=null;host=null;timer=null;fetched=false;lastClick=0;entered=false;
+ov=null;fs=null;host=null;timer=null;fetched=false;lastClick=0;entered=false;rsBound=false;
 }
-IBApps.register({id:'room',name:'Room',version:'1.20',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
+IBApps.register({id:'room',name:'Room',version:'1.21',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
 })();
