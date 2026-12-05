@@ -1,6 +1,6 @@
 (function(){
 if(!window.IBApps)return;
-var host=null,ov=null,fs=null,timer=null,fetched=false;
+var host=null,ov=null,fs=null,timer=null,fetched=false,lastClick=0;
 function show(m,c){
 if(!ov){ov=document.createElement('div');ov.id='irov';ov.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:999999;background:rgba(0,0,0,.85);color:#ff0;font:12px/1.4 monospace;padding:5px 8px;text-align:center;white-space:pre-line';document.body.appendChild(ov)}
 ov.style.color=c||'#ff0';ov.textContent=m;
@@ -37,22 +37,11 @@ show('PAGE OK manual','#0f0');
 }catch(e){show('PAGE ERR:'+e.message,'#f00')}
 }
 function enterPage(){
-if(typeof openGamePage==='function'){
-try{
-openGamePage();
-setTimeout(function(){
-var pg=document.getElementById('page-game');
-if(!pg||!pg.classList.contains('active')){doPageMode();return}
-goFull();show('PAGE OK official','#0f0');
-},900);
-return;
-}catch(e){}
-}
 doPageMode();
 }
 function fetchModule(){
 if(fetched)return;fetched=true;
-show('fallback: fetching game_module.js direct (bypass SW)...','#f80');
+show('fallback: fetching game_module.js direct...','#f80');
 fetch('game/game_module.js',{cache:'no-store'}).then(function(r){
 if(!r.ok)throw new Error('http '+r.status);
 return r.text();
@@ -60,42 +49,42 @@ return r.text();
 var s=document.createElement('script');
 s.textContent=code;
 document.head.appendChild(s);
-show('fallback: injected. waiting G init...','#f80');
+show('fallback: injected. waiting init...','#f80');
 }).catch(function(e){
-show('fallback FAILED: '+e.message+' (SW may still be old. clear PWA data fully)','#f00');
+show('fallback FAILED: '+e.message,'#f00');
 });
+}
+function tryClickMini(){
+try{
+var m=document.getElementById('game-mini');
+if(m){
+if(!m.classList.contains('visible'))m.classList.add('visible');
+m.click();
+lastClick=Date.now();
+}
+}catch(e){}
 }
 function probe(){
 var mini=!!document.getElementById('game-mini');
 var hasG=!!window.G;
 var init=hasG?!!window.G.initialized:false;
-var ogp=(typeof openGamePage==='function')?'yes':'no';
-return {mini:mini,hasG:hasG,init:init,ogp:ogp};
-}
-function fmt(p,t){
-return 't'+t+'s mini='+(p.mini?1:0)+' G='+(p.hasG?1:0)+' init='+(p.init?1:0)+' oGP='+(p.ogp);
+return {mini:mini,hasG:hasG,init:init};
 }
 function mount(h){
 host=h;inj();
-show('boot probe: oGP='+(probe().ogp));
-var mini=document.getElementById('game-mini');
-if(mini){mini.classList.add('visible');try{mini.click()}catch(e){}}
+show('boot...');
+tryClickMini();
 var t=0;
 timer=setInterval(function(){
 t++;
 var p=probe();
 if(p.init){clearInterval(timer);timer=null;enterPage();return}
 if(t===10&&!p.hasG){fetchModule()}
-if(t%10===0){show(fmt(p,t)+(fetched?' [fb]':''),'#ff0')}
-if(t>=90){
+if(p.hasG&&!p.init&&(Date.now()-lastClick)>=5000){tryClickMini()}
+if(t%10===0){show('t'+t+'s mini='+(p.mini?1:0)+' G='+(p.hasG?1:0)+' init='+(p.init?1:0)+(fetched?' [fb]':''),'#ff0')}
+if(t>=120){
 clearInterval(timer);timer=null;
-var d='定位结果\n';
-d+=fmt(p,90)+(fetched?' [fallback fired]':'')+'\n';
-if(p.hasG&&p.init)d+='(引擎其实好了,重进一次 Room)';
-else if(p.hasG)d+='(G在但init没完→图片资源慢)';
-else if(fetched)d+='(兜底fetch也失败→网络真拉不下295KB)';
-else d+='(G没挂→game_module.js没执行)';
-show(d,'#f80');
+show('timeout 120s. mini='+(p.mini?1:0)+' G='+(p.hasG?1:0)+' init='+(p.init?1:0)+(fetched?' [fb]':''),'#f00');
 return;
 }
 },1000);
@@ -111,7 +100,7 @@ var m=document.getElementById('game-mini');if(m)m.classList.remove('visible');
 var o=host&&host.closest?host.closest('.ib-ov2'):null;if(o)o.classList.remove('rrs');
 if(fs)fs.remove();
 }catch(e){}
-ov=null;fs=null;host=null;timer=null;fetched=false;
+ov=null;fs=null;host=null;timer=null;fetched=false;lastClick=0;
 }
-IBApps.register({id:'room',name:'Room',version:'1.18',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
+IBApps.register({id:'room',name:'Room',version:'1.19',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
 })();
