@@ -11,7 +11,7 @@ fs=document.createElement('style');fs.id='irf';
 fs.textContent='\n'+
 '.ib-ov2.rrs{width:0!important;height:0!important;overflow:visible!important;pointer-events:none!important}\n'+
 '.ib-ov2.rrs::before,.ib-ov2.rrs::after{display:none!important}\n'+
-'#game-panel.show{position:fixed!important;top:70px!important;left:0!important;right:0!important;bottom:0!important;z-index:4700!important;transform:none!important;overflow:hidden!important;height:calc(100dvh - 70px)!important}\n'+
+'#game-panel.show{position:fixed!important;top:70px!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;z-index:4700!important;transform:none!important;overflow:hidden!important;height:calc(100dvh - 70px)!important}\n'+
 '#game-panel.show .game-panel-header{display:none!important}\n'+
 '#game-panel.show > div{flex:1 1 auto!important;min-height:0!important;min-width:0!important}\n'+
 '#game-panel.show #game-panel-viewport-container{flex:1 1 auto!important;height:100%!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important}\n'+
@@ -27,7 +27,7 @@ setTimeout(function(){try{if(screen.orientation&&screen.orientation.lock)screen.
 function fitScale(){
 try{
 if(window.G){
-G.userScale=1.2;
+G.userScale=1;
 if(typeof updateScale==='function')updateScale();
 else window.dispatchEvent(new Event('resize'));
 }
@@ -73,5 +73,5 @@ function unmount(){
 try{if(timer){clearInterval(timer);timer=null}if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();if(ov)ov.remove();var p=document.getElementById('game-panel');if(p)p.classList.remove('show');var m=document.getElementById('game-mini');if(m)m.classList.remove('visible');var o=host&&host.closest?host.closest('.ib-ov2'):null;if(o)o.classList.remove('rrs');if(fs)fs.remove()}catch(e){}
 ov=null;fs=null;host=null;timer=null;
 }
-IBApps.register({id:'room',name:'Room',version:'1.9',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
+IBApps.register({id:'room',name:'Room',version:'1.10',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
 })();
