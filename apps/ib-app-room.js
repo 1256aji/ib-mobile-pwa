@@ -1,6 +1,6 @@
 (function(){
 if(!window.IBApps)return;
-var host=null,ov=null,fs=null,timer=null,fetched=false,lastClick=0;
+var host=null,ov=null,fs=null,timer=null,fetched=false,lastClick=0,entered=false;
 function show(m,c){
 if(!ov){ov=document.createElement('div');ov.id='irov';ov.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:999999;background:rgba(0,0,0,.85);color:#ff0;font:12px/1.4 monospace;padding:5px 8px;text-align:center;white-space:pre-line';document.body.appendChild(ov)}
 ov.style.color=c||'#ff0';ov.textContent=m;
@@ -9,11 +9,10 @@ function inj(){
 if(fs)return;
 fs=document.createElement('style');fs.id='irf';
 var css=
-'.ib-ov2.rrs{width:0!important;height:0!important;overflow:visible!important;pointer-events:none!important}\n'+
-'.ib-ov2.rrs::before,.ib-ov2.rrs::after{display:none!important}\n'+
-'#page-game.active{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;z-index:4700!important;padding:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}\n'+
-'#game-fullpage-wrap{width:100%!important;max-width:none!important;border-radius:0!important}\n'+
-'#game-fullpage-container{flex:1!important;min-height:0!important}\n'+
+'#page-game.active{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:4700!important;padding:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}\n'+
+'#page-game.active .game-cine{display:none!important}\n'+
+'#game-fullpage-wrap{width:100%!important;max-width:none!important;border-radius:0!important;flex:1!important;min-height:0!important}\n'+
+'#game-fullpage-container{flex:1!important;min-height:0!important;overflow:hidden!important}\n'+
 '#game-mini.visible{opacity:1!important}';
 fs.textContent=css;
 document.head.appendChild(fs);
@@ -22,7 +21,7 @@ function goFull(){
 try{document.documentElement.requestFullscreen()}catch(e){try{document.documentElement.webkitRequestFullscreen()}catch(e2){}}
 setTimeout(function(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}},200);
 }
-function doPageMode(){
+function doPageFallback(){
 try{
 var G=window.G;if(!G)return;
 G.mode='page';
@@ -32,12 +31,24 @@ var pg=document.getElementById('page-game');if(pg)pg.classList.add('active');
 var fp=document.getElementById('game-panel');if(fp)fp.classList.remove('show');
 window.dispatchEvent(new Event('resize'));
 setTimeout(function(){window.dispatchEvent(new Event('resize'))},500);
-goFull();
-show('PAGE OK manual','#0f0');
+show('PAGE OK manual-fallback','#0f0');
 }catch(e){show('PAGE ERR:'+e.message,'#f00')}
 }
 function enterPage(){
-doPageMode();
+if(entered)return;entered=true;
+var usedNav=false;
+try{
+if(typeof window.navTo==='function'){
+window.navTo('game');
+usedNav=true;
+}
+}catch(e){}
+var pg=document.getElementById('page-game');
+if(pg&&!pg.classList.contains('active')){pg.classList.add('active')}
+if(!usedNav){doPageFallback();return}
+setTimeout(function(){goFull()},300);
+setTimeout(function(){window.dispatchEvent(new Event('resize'))},800);
+show('PAGE OK engine nav','#0f0');
 }
 function fetchModule(){
 if(fetched)return;fetched=true;
@@ -97,10 +108,9 @@ if(ov)ov.remove();
 var pg=document.getElementById('page-game');if(pg)pg.classList.remove('active');
 var p=document.getElementById('game-panel');if(p)p.classList.remove('show');
 var m=document.getElementById('game-mini');if(m)m.classList.remove('visible');
-var o=host&&host.closest?host.closest('.ib-ov2'):null;if(o)o.classList.remove('rrs');
 if(fs)fs.remove();
 }catch(e){}
-ov=null;fs=null;host=null;timer=null;fetched=false;lastClick=0;
+ov=null;fs=null;host=null;timer=null;fetched=false;lastClick=0;entered=false;
 }
-IBApps.register({id:'room',name:'Room',version:'1.19',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
+IBApps.register({id:'room',name:'Room',version:'1.20',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
 })();
