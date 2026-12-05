@@ -14,7 +14,8 @@ fs.textContent='\n'+
 '#game-panel.show{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:4700!important;transform:none!important;left:0!important;top:0!important;overflow:hidden!important}\n'+
 '#game-panel.show .game-panel-header{display:none!important}\n'+
 '#game-panel.show > div{flex:1 1 auto!important;min-height:0!important;min-width:0!important}\n'+
-'#game-panel.show #game-panel-viewport-container{flex:1 1 auto!important;width:auto!important;height:100%!important;overflow:hidden!important}\n'+
+'#game-panel.show #game-panel-viewport-container{flex:1 1 auto!important;width:auto!important;height:100%!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important}\n'+
+'#game-panel.show #game-panel-viewport-container > div{transform-origin:center center!important}\n'+
 '#game-panel.show .game-sidebar{width:auto!important;flex-shrink:0!important}\n'+
 '#game-mini.visible{opacity:1!important}';
 document.head.appendChild(fs);
@@ -27,7 +28,6 @@ function fitScale(){
 try{
 if(window.G){
 G.userScale=1;
-if(G.viewport){G.viewport.style.width='100%';G.viewport.style.height='100%';G.viewport.style.objectFit='cover';}
 if(typeof updateScale==='function')updateScale();
 else window.dispatchEvent(new Event('resize'));
 }
