@@ -20,46 +20,58 @@ function goFull(){
 try{document.documentElement.requestFullscreen()}catch(e){try{document.documentElement.webkitRequestFullscreen()}catch(e2){}}
 setTimeout(function(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}},200);
 }
-function launchPage(){
-if(window.navTo){
-try{window.navTo('game')}catch(e){show('navTo err:'+e.message,'#f00');return}
-}
-else{show('navTo missing. fallback mini.click','#f00');
-var mini=document.getElementById('game-mini');
-if(mini){mini.classList.add('visible');try{mini.click()}catch(e){show('click err:'+e.message,'#f00')}}}
+function tryNav(){
+var pg=document.getElementById('page-game');
+if(pg&&window.navTo){
+try{window.navTo('game')}catch(e){show('navTo err:'+e.message+'. fallback mini.click','#f00');fallbackMini();return}
 goFull();
 show('page-mode fullscreen...','#0f0');
 setTimeout(function(){
-var pg=document.getElementById('page-game');
-show(pg&&pg.classList.contains('active')?'page fullscreen (init='+(!!(window.G&&window.G.initialized))+')':'page not active','#0f0');
+show(document.getElementById('page-game')&&document.getElementById('page-game').classList.contains('active')?'page fullscreen (init='+(!!(window.G&&window.G.initialized))+')':'page not active','#0f0');
 },3000);
+return true;
+}
+return false;
+}
+function fallbackMini(){
+var mini=document.getElementById('game-mini');
+if(!mini){show('mini also missing. G may not be ready. waiting...','#f00');return}
+mini.classList.add('visible');
+try{mini.click()}catch(e){show('click err:'+e.message,'#f00');return}
+goFull();
+show('fallback float panel opened','#ff0');
 }
 function mount(h){
 host=h;inj();
 try{var o=h.closest('.ib-ov2');if(o)o.classList.add('rrs')}catch(e){}
-show('room open, waiting G...');
-if(window.G){launchPage();return}
+show('room open, waiting page-game DOM...');
+if(tryNav())return;
 var n=0;
 timer=setInterval(function(){
 n++;
-if(window.G){clearInterval(timer);timer=null;launchPage();return}
-if(n>=3){
+if(tryNav()){clearInterval(timer);timer=null;return}
+if(n>=5){
 clearInterval(timer);timer=null;
-show('force-loading game_module.js...','#ff0');
+show('page-game not ready after 10s. force-loading...','#ff0');
 var ex=document.querySelector('script[src*="game_module"]');
-if(ex){show('module present, G undefined. wait & retry.','#f00');return}
+if(ex&&!window.G){show('module present but G undefined. waiting init...','#f00');
+timer=setInterval(function(){if(tryNav()){clearInterval(timer);timer=null}},1000);return}
+if(!ex){
 var s=document.createElement('script');
 s.src='game/game_module.js?r='+Date.now();
-s.onload=function(){if(window.G){launchPage()}else{show('loaded, G undefined','#f00')}};
-s.onerror=function(){show('force-load FAILED (SW/network cut 295KB)','#f00')};
+s.onload=function(){show('force-loaded. waiting DOM...','#ff0');
+timer=setInterval(function(){if(tryNav()){clearInterval(timer);timer=null;return}
+if(n>=15){clearInterval(timer);timer=null;fallbackMini()}n++},1000);}
+;s.onerror=function(){show('force-load FAILED','#f00');fallbackMini()};
 document.head.appendChild(s);
 }
-else show('waiting G... '+n+'/3','#ff0');
+}
+else show('waiting DOM... '+n+'/5','#ff0');
 },2000);
 }
 function unmount(){
 try{if(timer){clearInterval(timer);timer=null}if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();if(ov)ov.remove();var pg=document.getElementById('page-game');if(pg)pg.classList.remove('active');var p=document.getElementById('game-panel');if(p)p.classList.remove('show');var m=document.getElementById('game-mini');if(m)m.classList.remove('visible');var o=host&&host.closest?host.closest('.ib-ov2'):null;if(o)o.classList.remove('rrs');if(fs)fs.remove()}catch(e){}
 ov=null;fs=null;host=null;timer=null;
 }
-IBApps.register({id:'room',name:'Room',version:'1.13',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
+IBApps.register({id:'room',name:'Room',version:'1.14',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
 })();
