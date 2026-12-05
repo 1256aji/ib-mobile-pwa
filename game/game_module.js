@@ -940,31 +940,14 @@ function injectCSS(){
    INJECT HTML
    ============================================================ */
 function injectHTML(){
-  /* Nav link - try drawer first (mobile), then fallback to nav-links */
-  const dwList=document.querySelector('#drawer .dw-list');
-  if(dwList){
-    /* Check if already exists */
-    if(!dwList.querySelector('[data-page="room"]')){
-      var li=document.createElement('div');
-      li.className='dw-item';
-      li.dataset.page='room';
-      li.innerHTML='<span class="dw-med"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="dw-en">Room</span><span class="dw-cn">房间</span>';
-      li.addEventListener('click',function(){openGamePanel()});
-      /* Insert before chat item if it exists, otherwise at end */
-      var chatItem=dwList.querySelector('[data-page="chat"]');
-      if(chatItem) dwList.insertBefore(li, chatItem);
-      else dwList.appendChild(li);
-    }
-  } else {
-    /* Fallback to original .nav-links approach for desktop */
-    const navLinks=document.querySelector('.nav-links');
-    if(navLinks){
-      const li=document.createElement('li');
-      li.innerHTML='<a onclick="navTo(\'game\')" data-page="game">Room</a>';
-      const chatLi=navLinks.querySelector('[data-page="chat"]')?.parentElement;
-      if(chatLi) navLinks.insertBefore(li, chatLi);
-      else navLinks.appendChild(li);
-    }
+  /* Nav link */
+  const navLinks=document.querySelector('.nav-links');
+  if(navLinks){
+    const li=document.createElement('li');
+    li.innerHTML='<a onclick="navTo(\'game\')" data-page="game">Room</a>';
+    const chatLi=navLinks.querySelector('[data-page="chat"]')?.parentElement;
+    if(chatLi) navLinks.insertBefore(li, chatLi);
+    else navLinks.appendChild(li);
   }
 
   /* Game full page */
