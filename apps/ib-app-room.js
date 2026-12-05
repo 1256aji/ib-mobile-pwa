@@ -12,7 +12,8 @@ var css=
 '.ib-ov2.rrs{width:0!important;height:0!important;overflow:visible!important;pointer-events:none!important}\n'+
 '.ib-ov2.rrs::before,.ib-ov2.rrs::after{display:none!important}\n'+
 '#page-game.active{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;z-index:4700!important;padding:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}\n'+
-'#game-fullpage-wrap{width:100%!important;max-width:none!important}\n'+
+'#game-fullpage-wrap{width:100%!important;max-width:none!important;border-radius:0!important}\n'+
+'#game-fullpage-container{flex:1!important;min-height:0!important}\n'+
 '#game-mini.visible{opacity:1!important}';
 fs.textContent=css;
 document.head.appendChild(fs);
@@ -32,8 +33,22 @@ var fp=document.getElementById('game-panel');if(fp)fp.classList.remove('show');
 window.dispatchEvent(new Event('resize'));
 setTimeout(function(){window.dispatchEvent(new Event('resize'))},500);
 goFull();
-show('page fullscreen (init='+(!!G.initialized)+')','#0f0');
+show('page fullscreen manual','#0f0');
 }catch(e){show('pageMode err:'+e.message,'#f00')}
+}
+function enterPage(){
+if(typeof openGamePage==='function'){
+try{
+openGamePage();
+setTimeout(function(){
+var pg=document.getElementById('page-game');
+if(!pg||!pg.classList.contains('active')){doPageMode();return}
+goFull();show('page fullscreen official','#0f0');
+},900);
+return;
+}catch(e){}
+}
+doPageMode();
 }
 function mount(h){
 host=h;inj();
@@ -44,9 +59,9 @@ if(mini){mini.classList.add('visible');try{mini.click()}catch(e){}}
 var t=0;
 timer=setInterval(function(){
 t++;
-if(window.G&&window.G.initialized){clearInterval(timer);timer=null;doPageMode();return}
-if(t>=25){clearInterval(timer);timer=null;show('init timeout. staying float.','#f00');return}
-if(t%5===0)show('waiting init '+t+'/25s','#ff0');
+if(window.G&&window.G.initialized){clearInterval(timer);timer=null;enterPage();return}
+if(t>=60){clearInterval(timer);timer=null;show('init timeout 60s. staying float.','#f00');return}
+if(t%5===0)show('waiting init '+t+'/60s (assets downloading)...','#ff0');
 },1000);
 }
 function unmount(){
@@ -62,5 +77,5 @@ if(fs)fs.remove();
 }catch(e){}
 ov=null;fs=null;host=null;timer=null;
 }
-IBApps.register({id:'room',name:'Room',version:'1.15',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
+IBApps.register({id:'room',name:'Room',version:'1.16',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
 })();
