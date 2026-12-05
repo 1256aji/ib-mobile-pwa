@@ -2,7 +2,7 @@
 if(!window.IBApps)return;
 var host=null,ov=null,fs=null,timer=null;
 function show(m,c){
-if(!ov){ov=document.createElement('div');ov.id='irov';ov.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:999999;background:rgba(0,0,0,.85);color:#ff0;font:14px/1.4 monospace;padding:5px 10px;text-align:center';document.body.appendChild(ov)}
+if(!ov){ov=document.createElement('div');ov.id='irov';ov.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:999999;background:rgba(0,0,0,.85);color:#ff0;font:12px/1.4 monospace;padding:5px 8px;text-align:center;white-space:pre-line';document.body.appendChild(ov)}
 ov.style.color=c||'#ff0';ov.textContent=m;
 }
 function inj(){
@@ -33,8 +33,8 @@ var fp=document.getElementById('game-panel');if(fp)fp.classList.remove('show');
 window.dispatchEvent(new Event('resize'));
 setTimeout(function(){window.dispatchEvent(new Event('resize'))},500);
 goFull();
-show('page fullscreen manual','#0f0');
-}catch(e){show('pageMode err:'+e.message,'#f00')}
+show('PAGE OK manual','#0f0');
+}catch(e){show('PAGE ERR:'+e.message,'#f00')}
 }
 function enterPage(){
 if(typeof openGamePage==='function'){
@@ -43,25 +43,42 @@ openGamePage();
 setTimeout(function(){
 var pg=document.getElementById('page-game');
 if(!pg||!pg.classList.contains('active')){doPageMode();return}
-goFull();show('page fullscreen official','#0f0');
+goFull();show('PAGE OK official','#0f0');
 },900);
 return;
 }catch(e){}
 }
 doPageMode();
 }
+function probe(){
+var mini=!!document.getElementById('game-mini');
+var hasG=!!window.G;
+var init=hasG?!!window.G.initialized:false;
+var ogp=(typeof openGamePage==='function')?'yes':'no';
+return {mini:mini,hasG:hasG,init:init,ogp:ogp};
+}
+function fmt(p,t){
+return 't'+t+'s mini='+(p.mini?1:0)+' G='+(p.hasG?1:0)+' init='+(p.init?1:0)+' oGP='+(p.ogp);
+}
 function mount(h){
 host=h;inj();
-try{var o=h.closest('.ib-ov2');if(o)o.classList.add('rrs')}catch(e){}
-show('init game...');
+show('boot probe: '+(probe().ogp));
 var mini=document.getElementById('game-mini');
 if(mini){mini.classList.add('visible');try{mini.click()}catch(e){}}
 var t=0;
 timer=setInterval(function(){
 t++;
-if(window.G&&window.G.initialized){clearInterval(timer);timer=null;enterPage();return}
-if(t>=60){clearInterval(timer);timer=null;show('init timeout 60s. staying float.','#f00');return}
-if(t%5===0)show('waiting init '+t+'/60s (assets downloading)...','#ff0');
+var p=probe();
+if(p.init){clearInterval(timer);timer=null;enterPage();return}
+if(t%10===0){show(fmt(p,t),'#ff0')}
+if(t>=60){
+clearInterval(timer);timer=null;
+var d='诊断结果\n';
+d+=fmt(p,60)+'\n';
+d+=p.mini?'(mini出来了→卡在图片资源 loadAssets)':'(mini都没出→game_module.js本体没跑完)';
+show(d,'#f80');
+return;
+}
 },1000);
 }
 function unmount(){
@@ -77,5 +94,5 @@ if(fs)fs.remove();
 }catch(e){}
 ov=null;fs=null;host=null;timer=null;
 }
-IBApps.register({id:'room',name:'Room',version:'1.16',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
+IBApps.register({id:'room',name:'Room',version:'1.17',sdk:2,wall:true,headless:true,icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',mount:mount,unmount:unmount});
 })();
